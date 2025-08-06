@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenSpend Dashboard - Connected</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 28px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .big-stat {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4CAF50;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .connection-status {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        .connection-status.waiting {
+            background: rgba(255, 193, 7, 0.2);
+            border-color: #FFC107;
+        }
+
+        .connection-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .connected {
+            background: #4CAF50;
+        }
+
+        .waiting {
+            background: #FFC107;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .last-scan {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+            display: none;
+        }
+
+        .alternatives {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .alternative-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .refresh-btn {
+            background: #4CAF50;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .scan-data {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .new-badge {
+            background: #4CAF50;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🌱</div>
+            <h1 class="title">GreenSpend Dashboard</h1>
+            <p class="subtitle">Real-time Extension Connection</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Connection Status -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🔗</div>
+                    <div class="card-title">Extension Status</div>
+                </div>
+                
+                <div class="connection-status waiting" id="connectionStatus">
+                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">
+                        <span class="connection-indicator waiting" id="statusIndicator"></span>
+                        <span id="statusText">Waiting for Extension Scan...</span>
+                    </div>
+                    <div style="font-size: 12px; opacity: 0.8;" id="statusDetail">
+                        Visit Amazon.in with the extension active and view any product
+                    </div>
+                    <button class="refresh-btn" onclick="checkForScans()">🔄 Check for Scans</button>
+                </div>
+
+                <!-- Last Scan from Extension -->
+                <div class="last-scan" id="lastScan">
+                    <div style="font-weight: 600; margin-bottom: 8px; display: flex; align-items: center;">
+                        📱 Latest Extension Scan
+                        <span class="new-badge" id="newBadge" style="display: none;">NEW</span>
+                    </div>
+                    <div style="font-weight: 600; font-size: 14px;" id="lastProductName">Product Name</div>
+                    <div style="display: flex; justify-content: space-between; margin: 8px 0;">
+                        <span>Price:</span>
+                        <span style="color: #FFC107; font-weight: 600;" id="lastProductPrice">₹0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin: 8px 0;">
+                        <span>Eco Score:</span>
+                        <span style="color: #4CAF50; font-weight: 600;" id="lastProductScore">0/10</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Carbon Impact:</span>
+                        <span style="color: #FF6B6B; font-weight: 600;" id="lastProductCarbon">0 kg CO₂</span>
+                    </div>
+                    <div class="scan-data">
+                        <div>Category: <span id="lastProductCategory">-</span></div>
+                        <div>Scanned: <span id="lastScanTime">-</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🌍</div>
+                    <div class="card-title">Environmental Impact</div>
+                </div>
+                <div class="big-stat" id="totalCarbon">0.0kg</div>
+                <div style="text-align: center; opacity: 0.8;">Total CO₂ Analysis</div>
+                <div style="text-align: center; margin-top: 16px;">
+                    <div style="font-size: 14px; opacity: 0.8;">Products Analyzed: <span id="productCount">0</span></div>
+                    <div style="font-size: 14px; opacity: 0.8;">Avg Eco Score: <span id="avgEcoScore">0.0</span>/10</div>
+                </div>
+            </div>
+
+            <!-- Alternatives Found -->
+            <div class="card" id="alternativesCard" style="display: none;">
+                <div class="card-header">
+                    <div class="card-icon">🌿</div>
+                    <div class="card-title">Latest Alternatives</div>
+                </div>
+                <div id="alternativesList"></div>
+            </div>
+
+            <!-- Recent Scans -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Recent Scans</div>
+                </div>
+                
+                <div id="activityFeed">
+                    <div class="activity-item">
+                        <div style="font-weight: 600;">🌱 Dashboard ready</div>
+                        <div style="font-size: 12px; opacity: 0.8;">Waiting for extension scans • Just now</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastScanTime = null;
+        let totalProducts = 0;
+        let totalCarbonAnalyzed = 0;
+        let totalEcoScore = 0;
+
+        // Check for extension scans on page load
+        window.addEventListener('load', function() {
+            console.log('🌱 Dashboard loaded - checking for extension data...');
+            checkForScans();
+            
+            // Check periodically for new scans
+            setInterval(checkForScans, 3000);
+            
+            // Listen for messages from extension
+            window.addEventListener('message', function(event) {
+                if (event.data.type === 'GREENSPEND_SCAN') {
+                    handleNewScan(event.data.data);
+                } else if (event.data.type === 'GREENSPEND_ALTERNATIVES') {
+                    handleNewAlternatives(event.data.data);
+                }
+            });
+        });
+
+        function checkForScans() {
+            try {
+                // Check localStorage for extension data
+                const lastScan = localStorage.getItem('greenspend_last_scan');
+                const allScans = localStorage.getItem('greenspend_scans');
+                
+                if (lastScan) {
+                    const scanData = JSON.parse(lastScan);
+                    
+                    // Check if this is a new scan
+                    if (!lastScanTime || scanData.timestamp !== lastScanTime) {
+                        handleNewScan(scanData);
+                        lastScanTime = scanData.timestamp;
+                    }
+                }
+                
+                if (allScans) {
+                    const scansArray = JSON.parse(allScans);
+                    updateRecentScans(scansArray);
+                }
+                
+                // Check for alternatives
+                const lastAlternatives = localStorage.getItem('greenspend_last_alternatives');
+                if (lastAlternatives) {
+                    const altData = JSON.parse(lastAlternatives);
+                    showAlternatives(altData.alternatives);
+                }
+                
+            } catch (error) {
+                console.error('Error checking for scans:', error);
+            }
+        }
+
+        function handleNewScan(scanData) {
+            console.log('📱 New scan received:', scanData);
+            
+            // Update connection status
+            updateConnectionStatus(true);
+            
+            // Show last scan
+            showLastScan(scanData);
+            
+            // Update stats
+            updateStats(scanData);
+            
+            // Add to activity
+            addActivity(
+                `📱 Scanned ${scanData.name.substring(0, 30)}${scanData.name.length > 30 ? '...' : ''}`,
+                `${scanData.site} • Eco Score: ${scanData.ecoScore}/10 • ${scanData.price}`
+            );
+        }
+
+        function handleNewAlternatives(altData) {
+            console.log('🌿 New alternatives received:', altData);
+            showAlternatives(altData.alternatives);
+        }
+
+        function updateConnectionStatus(connected) {
+            const status = document.getElementById('connectionStatus');
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            const detail = document.getElementById('statusDetail');
+            
+            if (connected) {
+                status.className = 'connection-status';
+                indicator.className = 'connection-indicator connected';
+                text.textContent = 'Extension Connected';
+                detail.textContent = 'Receiving real-time scans from Amazon';
+            } else {
+                status.className = 'connection-status waiting';
+                indicator.className = 'connection-indicator waiting';
+                text.textContent = 'Waiting for Extension...';
+                detail.textContent = 'Visit Amazon.in with extension active';
+            }
+        }
+
+        function showLastScan(scanData) {
+            const lastScan = document.getElementById('lastScan');
+            const newBadge = document.getElementById('newBadge');
+            
+            document.getElementById('lastProductName').textContent = scanData.name;
+            document.getElementById('lastProductPrice').textContent = scanData.price;
+            document.getElementById('lastProductScore').textContent = `${scanData.ecoScore}/10`;
+            document.getElementById('lastProductCarbon').textContent = `${scanData.carbonImpact} kg CO₂`;
+            document.getElementById('lastProductCategory').textContent = scanData.category;
+            document.getElementById('lastScanTime').textContent = formatTime(scanData.timestamp);
+            
+            lastScan.style.display = 'block';
+            
+            // Show NEW badge briefly
+            newBadge.style.display = 'inline-block';
+            setTimeout(() => {
+                newBadge.style.display = 'none';
+            }, 3000);
+        }
+
+        function updateStats(scanData) {
+            totalProducts++;
+            totalCarbonAnalyzed += parseFloat(scanData.carbonImpact);
+            totalEcoScore += parseFloat(scanData.ecoScore);
+            
+            document.getElementById('totalCarbon').textContent = `${totalCarbonAnalyzed.toFixed(1)}kg`;
+            document.getElementById('productCount').textContent = totalProducts;
+            document.getElementById('avgEcoScore').textContent = (totalEcoScore / totalProducts).toFixed(1);
+        }
+
+        function showAlternatives(alternatives) {
+            const card = document.getElementById('alternativesCard');
+            const list = document.getElementById('alternativesList');
+            
+            if (!alternatives || alternatives.length === 0) return;
+            
+            list.innerHTML = alternatives.map(alt => `
+                <div class="alternative-item">
+                    <div>
+                        <div style="font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                            <span>${alt.icon}</span>
+                            ${alt.name}
+                        </div>
+                        <div style="color: #4CAF50; font-size: 12px;">${alt.price}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="color: #4CAF50; font-weight: 600;">${alt.ecoScore}/10</div>
+                        <div style="font-size: 10px; opacity: 0.8;">Save ${alt.carbonSaving}kg CO₂</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            card.style.display = 'block';
+            
+            // Add to activity
+            addActivity(
+                `🌿 Found ${alternatives.length} sustainable alternatives`,
+                `Potential savings: ${alternatives[0].carbonSaving}kg CO₂`
+            );
+        }
+
+        function updateRecentScans(scansArray) {
+            // Update activity feed with recent scans
+            const feed = document.getElementById('activityFeed');
+            
+            // Keep the first "Dashboard ready" item and add scans
+            const existingItems = feed.children;
+            const dashboardReadyItem = existingItems[0];
+            
+            // Clear all but the first item
+            while (feed.children.length > 1) {
+                feed.removeChild(feed.lastChild);
+            }
+            
+            // Add recent scans (max 3)
+            scansArray.slice(0, 3).forEach(scan => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.innerHTML = `
+                    <div style="font-weight: 600;">📱 ${scan.name.substring(0, 35)}${scan.name.length > 35 ? '...' : ''}</div>
+                    <div style="font-size: 12px; opacity: 0.8;">
+                        ${scan.site} • Eco Score: ${scan.ecoScore}/10 • ${formatTime(scan.timestamp)}
+                    </div>
+                `;
+                feed.appendChild(item);
+            });
+        }
+
+        function addActivity(title, description) {
+            const feed = document.getElementById('activityFeed');
+            
+            const item = document.createElement('div');
+            item.className = 'activity-item';
+            item.style.animation = 'fadeIn 0.5s ease-in';
+            item.innerHTML = `
+                <div style="font-weight: 600;">${title}</div>
+                <div style="font-size: 12px; opacity: 0.8;">${description} • Just now</div>
+            `;
+            
+            // Insert after the "Dashboard ready" item
+            if (feed.children.length > 0) {
+                feed.insertBefore(item, feed.children[1] || null);
+            } else {
+                feed.appendChild(item);
+            }
+            
+            // Keep only last 4 items (including dashboard ready)
+            while (feed.children.length > 4) {
+                feed.removeChild(feed.lastChild);
+            }
+        }
+
+        function formatTime(timestamp) {
+            try {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                
+                if (diffMins < 1) return 'Just now';
+                if (diffMins < 60) return `${diffMins} min${diffMins === 1 ? '' : 's'} ago`;
+                if (diffHours < 24) return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
+                return date.toLocaleDateString();
+            } catch (error) {
+                return 'Recently';
+            }
+        }
+
+        // Manual scan simulation for demo
+        window.simulateExtensionScan = function() {
+            const mockScan = {
+                name: 'Demo Product - Simulated Extension Scan',
+                price: '₹' + Math.floor(Math.random() * 2000 + 500),
+                ecoScore: (6 + Math.random() * 4).toFixed(1),
+                carbonImpact: (2 + Math.random() * 4).toFixed(1),
+                site: 'Amazon.in',
+                category: 'Demo Category',
+                timestamp: new Date().toISOString()
+            };
+            
+            handleNewScan(mockScan);
+        };
+
+        console.log('🌱 Connected dashboard ready - listening for extension scans...');
+    </script>
+</body>
+</html>

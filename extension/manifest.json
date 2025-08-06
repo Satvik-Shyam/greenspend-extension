@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "GreenSpend - Sustainable Shopping Assistant",
+  "version": "1.0.0",
+  "description": "AI-powered sustainable shopping recommendations with carbon footprint tracking",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.amazon.in/*",
+    "https://www.flipkart.com/*",
+    "https://www.myntra.com/*",
+    "https://www.ajio.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.in/*",
+        "https://www.flipkart.com/*",
+        "https://www.myntra.com/*",
+        "https://www.ajio.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "GreenSpend Assistant"
+  }
+}

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenSpend Dashboard - Offline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 28px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .big-stat {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4CAF50;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .scan-button {
+            background: #4CAF50;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 32px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(76, 175, 80, 0.3);
+            width: 100%;
+            margin: 16px 0;
+        }
+
+        .scan-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.4);
+        }
+
+        .last-scan {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+            display: none;
+        }
+
+        .alternatives {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .alternative-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px 0;
+            border-left: 4px solid #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🌱</div>
+            <h1 class="title">GreenSpend Dashboard</h1>
+            <p class="subtitle">100% Offline Demo</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Impact Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🌍</div>
+                    <div class="card-title">Environmental Impact</div>
+                </div>
+                <div class="big-stat" id="totalCarbon">12.4kg</div>
+                <div style="text-align: center; opacity: 0.8;">Total CO₂ Saved</div>
+            </div>
+
+            <!-- Scanner -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📱</div>
+                    <div class="card-title">Product Scanner</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="font-size: 48px; margin: 20px 0;">📸</div>
+                    <button class="scan-button" onclick="simulateScan()">
+                        Simulate Product Scan
+                    </button>
+                </div>
+
+                <!-- Last Scan Results -->
+                <div class="last-scan" id="lastScan">
+                    <div style="font-weight: 600; margin-bottom: 8px;">Last Scanned:</div>
+                    <div id="scannedProduct">Product Name</div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                        <span>Eco Score:</span>
+                        <span style="color: #4CAF50; font-weight: 600;" id="ecoScore">8.5/10</span>
+                    </div>
+                </div>
+
+                <!-- Alternatives -->
+                <div class="alternatives" id="alternatives">
+                    <div style="font-weight: 600; color: #4CAF50; margin-bottom: 12px;">
+                        🌿 Sustainable Alternatives:
+                    </div>
+                    <div id="alternativesList"></div>
+                </div>
+            </div>
+
+            <!-- Money Saved -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">Money Saved</div>
+                </div>
+                <div class="big-stat" id="totalMoney">₹1,250</div>
+                <div style="text-align: center; opacity: 0.8;">Through Sustainable Choices</div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Recent Activity</div>
+                </div>
+                
+                <div id="activityFeed">
+                    <div class="activity-item">
+                        <div style="font-weight: 600;">🌱 Dashboard initialized</div>
+                        <div style="font-size: 12px; opacity: 0.8;">Ready for offline demo • Just now</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scanCount = 0;
+
+        function simulateScan() {
+            scanCount++;
+            
+            // Generate random product
+            const brands = ['Apple', 'Samsung', 'Sony', 'Nike', 'Dell', 'Canon'];
+            const products = ['iPhone 15', 'Galaxy S24', 'MacBook Air', 'Headphones', 'Laptop', 'Camera'];
+            
+            const brand = brands[Math.floor(Math.random() * brands.length)];
+            const product = products[Math.floor(Math.random() * products.length)];
+            const fullName = `${brand} ${product}`;
+            
+            const ecoScore = (6 + Math.random() * 4).toFixed(1);
+            const carbonSaving = (1 + Math.random() * 3).toFixed(1);
+            const moneySaving = Math.floor(Math.random() * 500 + 100);
+            
+            // Update last scan
+            document.getElementById('scannedProduct').textContent = fullName;
+            document.getElementById('ecoScore').textContent = `${ecoScore}/10`;
+            document.getElementById('lastScan').style.display = 'block';
+            
+            // Update totals
+            const currentCarbon = parseFloat(document.getElementById('totalCarbon').textContent) || 0;
+            const currentMoney = parseInt(document.getElementById('totalMoney').textContent.replace('₹', '').replace(',', '')) || 0;
+            
+            document.getElementById('totalCarbon').textContent = `${(currentCarbon + parseFloat(carbonSaving)).toFixed(1)}kg`;
+            document.getElementById('totalMoney').textContent = `₹${(currentMoney + moneySaving).toLocaleString()}`;
+            
+            // Show alternatives
+            setTimeout(() => {
+                const alternatives = [
+                    { name: `Refurbished ${product}`, price: Math.floor(Math.random() * 20000 + 5000), score: (parseFloat(ecoScore) + 1.5).toFixed(1) },
+                    { name: `Eco ${product} Alternative`, price: Math.floor(Math.random() * 25000 + 8000), score: (parseFloat(ecoScore) + 2.0).toFixed(1) },
+                    { name: `Local ${product} Brand`, price: Math.floor(Math.random() * 15000 + 3000), score: (parseFloat(ecoScore) + 1.8).toFixed(1) }
+                ];
+                
+                document.getElementById('alternativesList').innerHTML = alternatives.map(alt => `
+                    <div class="alternative-item">
+                        <div>
+                            <div style="font-weight: 600; font-size: 14px;">${alt.name}</div>
+                            <div style="color: #4CAF50;">₹${alt.price.toLocaleString()}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: #4CAF50; font-weight: 600;">${alt.score}/10</div>
+                            <div style="font-size: 12px;">Eco Score</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('alternatives').style.display = 'block';
+            }, 1000);
+            
+            // Add activity
+            addActivity(`📱 Scanned ${fullName}`, `Eco Score: ${ecoScore}/10 • Saved ${carbonSaving}kg CO₂`);
+        }
+
+        function addActivity(title, description) {
+            const feed = document.getElementById('activityFeed');
+            const item = document.createElement('div');
+            item.className = 'activity-item';
+            item.innerHTML = `
+                <div style="font-weight: 600;">${title}</div>
+                <div style="font-size: 12px; opacity: 0.8;">${description}</div>
+            `;
+            feed.insertBefore(item, feed.firstChild);
+            
+            // Keep only last 3 items
+            if (feed.children.length > 3) {
+                feed.removeChild(feed.lastChild);
+            }
+        }
+
+        console.log('🌱 Offline dashboard ready!');
+    </script>
+</body>
+</html>
